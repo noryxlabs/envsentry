@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Lint .env files, catch committed secrets and keep them in sync with .env.example."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["dotenv", "env", "lint", "secrets", "cli", "pre-commit"]
 classifiers = [
@@ -33,4 +33,4 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 110
-target-version = "py39"
+target-version = "py310"

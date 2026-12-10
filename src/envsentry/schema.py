@@ -18,8 +18,8 @@ Supported types: ``int``, ``float``, ``bool``, ``port``, ``url``, ``email``,
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 from urllib.parse import urlparse
 
 _BOOL = {"true", "false", "1", "0", "yes", "no", "on", "off"}

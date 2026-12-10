@@ -5,7 +5,7 @@
 > 🇹🇷 envsentry, projelerdeki `.env` dosyalarını kontrol eden hafif bir komut satırı aracıdır. Eksik, tekrar eden veya hatalı yazılmış ayarları bulur, `.env.example` ile uyumsuzlukları gösterir ve dosyaya yanlışlıkla yazılmış gerçek şifre ve API anahtarlarını yakalar.
 
 **Lint `.env` files, validate them against typed `.env.example` schemas, and catch committed secrets.**
-Zero dependencies, Python 3.9+.
+Zero dependencies, Python 3.10+.
 
 ```console
 $ envsentry check --secrets
