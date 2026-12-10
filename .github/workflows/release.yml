@@ -1,0 +1,53 @@
+name: Release
+
+# Tags and publishes a GitHub release whenever the version in
+# src/envsentry/__init__.py changes on main and that tag doesn't exist yet.
+on:
+  push:
+    branches: [main]
+    paths: ["src/envsentry/__init__.py", ".github/workflows/release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: v
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/envsentry/__init__.py)
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if tag exists
+        id: check
+        run: |
+          if git rev-parse -q --verify "refs/tags/${{ steps.v.outputs.tag }}" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Release notes from CHANGELOG
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          awk -v ver="${{ steps.v.outputs.version }}" '
+            $0 == "## " ver {on=1; next}
+            /^## / {on=0}
+            on' CHANGELOG.md > notes.md
+          cat notes.md
+
+      - name: Create tag and release
+        if: steps.check.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.v.outputs.tag }}" \
+            --notes-file notes.md
