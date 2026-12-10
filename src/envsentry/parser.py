@@ -24,6 +24,7 @@ class Entry:
     line: int
     raw: str
     quoted: str | None = None  # '"', "'" or None
+    annotations: tuple[str, ...] = ()  # from "# @type int"-style comments above the key
 
 
 @dataclass(frozen=True)
@@ -102,10 +103,18 @@ def _parse_value(rest: str) -> tuple[str, str | None, str | None]:
 
 def parse_text(text: str, path: str = "<string>") -> EnvFile:
     env = EnvFile(path=path)
+    pending: list[str] = []  # "# @..." annotations waiting for the next key
     for lineno, raw in enumerate(text.splitlines(), start=1):
         stripped = raw.strip()
-        if not stripped or stripped.startswith("#"):
+        if not stripped:
+            pending = []
             continue
+        if stripped.startswith("#"):
+            note = stripped.lstrip("#").strip()
+            if note.startswith("@"):
+                pending.append(note[1:].strip())
+            continue
+        annotations, pending = tuple(pending), []
 
         body = stripped
         if body.startswith(("export ", "export\t")):
@@ -126,7 +135,8 @@ def parse_text(text: str, path: str = "<string>") -> EnvFile:
             env.errors.append(ParseError(lineno, raw, err))
             continue
 
-        env.entries.append(Entry(key=key, value=value, line=lineno, raw=raw, quoted=quote))
+        env.entries.append(Entry(key=key, value=value, line=lineno, raw=raw, quoted=quote,
+                                 annotations=annotations))
     return env
 
 

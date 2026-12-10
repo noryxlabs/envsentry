@@ -1,6 +1,6 @@
 """envsentry: lint .env files and keep them in sync with .env.example."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .parser import Entry, EnvFile, parse_file, parse_text
 from .rules import Finding, Severity, run_checks

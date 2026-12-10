@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .parser import parse_file
 from .rules import Finding, Severity, run_checks
+from .sarif import to_sarif
 
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE = 0, 1, 2
 
@@ -55,6 +56,8 @@ def _cmd_check(args: argparse.Namespace) -> int:
 
     if args.format == "json":
         print(json.dumps([f.to_dict() for f in findings], indent=2))
+    elif args.format == "sarif":
+        print(json.dumps(to_sarif(findings), indent=2))
     else:
         _print_text(findings, color=sys.stdout.isatty() and not args.no_color)
 
@@ -66,13 +69,19 @@ def _cmd_check(args: argparse.Namespace) -> int:
 def _cmd_example(args: argparse.Namespace) -> int:
     """Write a .env.example with the same keys and blanked values."""
     env = parse_file(args.source)
-    lines = [f"{k}=" for k in dict.fromkeys(env.keys())]
+    lines: list[str] = []
+    seen: set[str] = set()
+    for e in env.entries:
+        if e.key in seen:
+            continue
+        seen.add(e.key)
+        lines += [f"# @{a}" for a in e.annotations] + [f"{e.key}="]
     text = "\n".join(lines) + "\n"
     if args.output == "-":
         sys.stdout.write(text)
     else:
         Path(args.output).write_text(text, encoding="utf-8")
-        print(f"wrote {len(lines)} key(s) to {args.output}")
+        print(f"wrote {len(seen)} key(s) to {args.output}")
     return EXIT_OK
 
 
@@ -89,7 +98,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("-s", "--secrets", action="store_true", help="flag values that look like real secrets")
     c.add_argument("--strict", action="store_true", help="exit non-zero on warnings too")
     c.add_argument("--ignore", help="comma-separated codes to ignore, e.g. W001,W004")
-    c.add_argument("-f", "--format", choices=["text", "json"], default="text")
+    c.add_argument("-f", "--format", choices=["text", "json", "sarif"], default="text")
     c.add_argument("--no-color", action="store_true")
     c.set_defaults(func=_cmd_check)
 

@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 
 from .parser import KEY_RE, EnvFile
+from .schema import build_schema
 
 
 class Severity(str, Enum):
@@ -99,11 +100,25 @@ def check_empty(env: EnvFile) -> list[Finding]:
 def check_against_example(env: EnvFile, example: EnvFile) -> list[Finding]:
     have = set(env.keys())
     want = example.keys()
+    annotated = {e.key: e.annotations for e in example.entries}
+    specs, problems = build_schema(annotated)
+    lines = {e.key: e.line for e in example.entries}
+
     out = [
+        Finding("E006", Severity.ERROR, f"bad annotation for {k!r}: {msg}", example.path, lines[k], k)
+        for k, msg in problems
+    ]
+    out += [
         Finding("E004", Severity.ERROR, f"missing key {k!r} (defined in {example.path})",
                 env.path, None, k)
-        for k in dict.fromkeys(want) if k not in have
+        for k in dict.fromkeys(want) if k not in have and not specs[k].optional
     ]
+    for e in env.entries:
+        spec = specs.get(e.key)
+        if spec and spec.rule and e.value != "" and not spec.rule.check(e.value):
+            out.append(Finding("E005", Severity.ERROR,
+                               f"{e.key!r} should be {spec.rule.expected}, got {e.value!r}",
+                               env.path, e.line, e.key))
     wanted = set(want)
     out += [
         Finding("W005", Severity.WARNING, f"key {e.key!r} is not in {example.path}",
