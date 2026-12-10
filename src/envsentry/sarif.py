@@ -42,7 +42,7 @@ def to_sarif(findings: list[Finding]) -> dict:
             "tool": {"driver": {
                 "name": "envsentry",
                 "version": __version__,
-                "informationUri": "https://github.com/noryxsetup-prog/envsentry",
+                "informationUri": "https://github.com/noryxlabs/envsentry",
                 "rules": [{"id": code, "shortDescription": {"text": text}}
                           for code, text in RULES.items()],
             }},

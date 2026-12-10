@@ -1,6 +1,6 @@
 # envsentry
 
-[![CI](https://github.com/noryxsetup-prog/envsentry/actions/workflows/ci.yml/badge.svg)](https://github.com/noryxsetup-prog/envsentry/actions/workflows/ci.yml)
+[![CI](https://github.com/noryxlabs/envsentry/actions/workflows/ci.yml/badge.svg)](https://github.com/noryxlabs/envsentry/actions/workflows/ci.yml)
 
 > 🇹🇷 envsentry, projelerdeki `.env` dosyalarını kontrol eden hafif bir komut satırı aracıdır. Eksik, tekrar eden veya hatalı yazılmış ayarları bulur, `.env.example` ile uyumsuzlukları gösterir ve dosyaya yanlışlıkla yazılmış gerçek şifre ve API anahtarlarını yakalar.
 
@@ -27,7 +27,7 @@ token never lands in git.
 ## Install
 
 ```bash
-pip install git+https://github.com/noryxsetup-prog/envsentry
+pip install git+https://github.com/noryxlabs/envsentry
 ```
 
 ## Usage
@@ -88,7 +88,7 @@ $ envsentry check
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: noryxsetup-prog/envsentry@v0.2.0
+- uses: noryxlabs/envsentry@v0.2.0
   with:
     files: .env.example          # files to lint (space-separated)
     secrets: true                # flag real credentials (default true)
@@ -100,7 +100,7 @@ $ envsentry check
 To see findings in the **Security → Code scanning** tab, upload the SARIF file:
 
 ```yaml
-- uses: noryxsetup-prog/envsentry@v0.2.0
+- uses: noryxlabs/envsentry@v0.2.0
   with: { sarif: envsentry.sarif }
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
@@ -111,7 +111,7 @@ To see findings in the **Security → Code scanning** tab, upload the SARIF file
 
 ```yaml
 repos:
-  - repo: https://github.com/noryxsetup-prog/envsentry
+  - repo: https://github.com/noryxlabs/envsentry
     rev: v0.2.0
     hooks:
       - id: envsentry

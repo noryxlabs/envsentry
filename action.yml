@@ -1,6 +1,6 @@
 name: envsentry
 description: Lint .env files, check them against .env.example types, and catch committed secrets.
-author: noryxsetup-prog
+author: noryxlabs
 branding:
   icon: shield
   color: green
