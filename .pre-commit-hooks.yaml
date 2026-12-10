@@ -1,0 +1,7 @@
+- id: envsentry
+  name: envsentry
+  description: Lint .env files and flag committed secrets
+  entry: envsentry check --secrets
+  language: python
+  files: (^|/)\.env(\..+)?$
+  pass_filenames: true
